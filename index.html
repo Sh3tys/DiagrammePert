@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tableau PERT ClickAIM</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        text-align: center;
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 2em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 1.1em;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-card h3 {
+        font-size: 0.9em;
+        opacity: 0.9;
+        margin-bottom: 5px;
+      }
+
+      .stat-card .value {
+        font-size: 2em;
+        font-weight: bold;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.95em;
+      }
+
+      td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      tbody tr:hover {
+        background-color: #f5f5f5;
+        transition: background-color 0.3s;
+      }
+
+      .phase-header {
+        background: #f0f0f0;
+        font-weight: bold;
+        color: #333;
+        text-transform: uppercase;
+        font-size: 0.9em;
+        letter-spacing: 1px;
+      }
+
+      .phase-1 {
+        border-left: 4px solid #ffe5b4;
+      }
+      .phase-2 {
+        border-left: 4px solid #b4d7ff;
+      }
+      .phase-3 {
+        border-left: 4px solid #c8e6c9;
+      }
+      .phase-4 {
+        border-left: 4px solid #ffccbc;
+      }
+      .phase-5 {
+        border-left: 4px solid #e1bee7;
+      }
+
+      .code {
+        font-family: "Courier New", monospace;
+        font-weight: bold;
+        color: #667eea;
+      }
+
+      .duree {
+        background: #e3f2fd;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+        color: #1976d2;
+      }
+
+      .critique {
+        background: #ffebee;
+        color: #c62828;
+        font-weight: bold;
+      }
+
+      .legend {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        table {
+          font-size: 0.85em;
+        }
+
+        th,
+        td {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📊 Diagramme PERT - ClickAIM</h1>
+      <div class="subtitle">
+        Planification détaillée du projet sur 4 semaines
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>Durée totale estimée</h3>
+          <div class="value">28j</div>
+        </div>
+        <div class="stat-card">
+          <h3>Nombre de tâches</h3>
+          <div class="value">39</div>
+        </div>
+        <div class="stat-card">
+          <h3>Phases</h3>
+          <div class="value">5</div>
+        </div>
+        <div class="stat-card">
+          <h3>Chemin critique</h3>
+          <div class="value">20j</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Tâche</th>
+            <th>Durée</th>
+            <th>Prédécesseurs</th>
+            <th>Ressources</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="phase-header">
+            <td colspan="5">📋 PHASE 1 : GESTION DE PROJET (2j)</td>
+          </tr>
+          <tr class="phase-1">
+            <td class="code">A1</td>
+            <td>Planification</td>
+            <td><span class="duree">1j</span></td>
+            <td>Début</td>
+            <td>Chef de projet</td>
+          </tr>
+          <tr class="phase-1">
+            <td class="code">A2</td>
+            <td>Analyse besoins</td>
+            <td><span class="duree">1j</span></td>
+            <td>A1</td>
+            <td>Chef de projet, Game Designer</td>
+          </tr>
+          <tr class="phase-1">
+            <td class="code">A3</td>
+            <td>Organisation équipe</td>
+            <td><span class="duree">0.5j</span></td>
+            <td>A1</td>
+            <td>Chef de projet</td>
+          </tr>
+          <tr class="phase-1">
+            <td class="code">A4</td>
+            <td>Gestion backlog</td>
+            <td><span class="duree">0.5j</span></td>
+            <td>A2</td>
+            <td>Chef de projet</td>
+          </tr>
+
+          <tr class="phase-header">
+            <td colspan="5">🎨 PHASE 2 : CONCEPTION & GAME DESIGN (5j)</td>
+          </tr>
+          <tr class="phase-2 critique">
+            <td class="code">B1</td>
+            <td>Design Gameplay</td>
+            <td><span class="duree">2j</span></td>
+            <td>A2</td>
+            <td>Game Designer</td>
+          </tr>
+          <tr class="phase-2 critique">
+            <td class="code">B2</td>
+            <td>UI/UX Design</td>
+            <td><span class="duree">2j</span></td>
+            <td>A2</td>
+            <td>Designer UI/UX</td>
+          </tr>
+          <tr class="phase-2">
+            <td class="code">B3</td>
+            <td>Feedback visuels</td>
+            <td><span class="duree">1j</span></td>
+            <td>B1, B2</td>
+            <td>Designer UI/UX</td>
+          </tr>
+          <tr class="phase-2 critique">
+            <td class="code">B4</td>
+            <td>Architecture technique</td>
+            <td><span class="duree">1j</span></td>
+            <td>B1</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-2">
+            <td class="code">B5</td>
+            <td>Responsive Design</td>
+            <td><span class="duree">1j</span></td>
+            <td>B2</td>
+            <td>Designer UI/UX</td>
+          </tr>
+          <tr class="phase-2">
+            <td class="code">B6</td>
+            <td>Équilibrage</td>
+            <td><span class="duree">1j</span></td>
+            <td>B1</td>
+            <td>Game Designer</td>
+          </tr>
+          <tr class="phase-2">
+            <td class="code">B7</td>
+            <td>Documentation Spécifications</td>
+            <td><span class="duree">2j</span></td>
+            <td>A4</td>
+            <td>Game Designer, Chef de projet</td>
+          </tr>
+
+          <tr class="phase-header">
+            <td colspan="5">💻 PHASE 3 : DÉVELOPPEMENT (12j)</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C1</td>
+            <td>Structure HTML</td>
+            <td><span class="duree">2j</span></td>
+            <td>B4, B2</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C2</td>
+            <td>CSS Animations</td>
+            <td><span class="duree">2j</span></td>
+            <td>C1</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C3</td>
+            <td>Apparition cibles</td>
+            <td><span class="duree">2j</span></td>
+            <td>B1, C1</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C4</td>
+            <td>Système Score</td>
+            <td><span class="duree">1j</span></td>
+            <td>C3</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C5</td>
+            <td>Fermes automatiques</td>
+            <td><span class="duree">2j</span></td>
+            <td>B6, C4</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3">
+            <td class="code">C6</td>
+            <td>Boosts temporaires</td>
+            <td><span class="duree">2j</span></td>
+            <td>B6, C4</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C7</td>
+            <td>Améliorations permanentes</td>
+            <td><span class="duree">1j</span></td>
+            <td>C5, C6</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C8</td>
+            <td>Boutique</td>
+            <td><span class="duree">2j</span></td>
+            <td>C7</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3">
+            <td class="code">C9</td>
+            <td>Statistiques</td>
+            <td><span class="duree">1j</span></td>
+            <td>C4</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C10</td>
+            <td>LocalStorage</td>
+            <td><span class="duree">2j</span></td>
+            <td>C8, C9</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3 critique">
+            <td class="code">C11</td>
+            <td>Optimisation</td>
+            <td><span class="duree">1j</span></td>
+            <td>C10</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-3">
+            <td class="code">C12</td>
+            <td>Effets sonores (SFX)</td>
+            <td><span class="duree">1j</span></td>
+            <td>B3, C2</td>
+            <td>Développeur</td>
+          </tr>
+
+          <tr class="phase-header">
+            <td colspan="5">✅ PHASE 4 : TESTS & VALIDATION (5j)</td>
+          </tr>
+          <tr class="phase-4">
+            <td class="code">D1</td>
+            <td>Tests Gameplay</td>
+            <td><span class="duree">1j</span></td>
+            <td>C3, C4</td>
+            <td>Testeur QA</td>
+          </tr>
+          <tr class="phase-4">
+            <td class="code">D2</td>
+            <td>Tests Boutique</td>
+            <td><span class="duree">1j</span></td>
+            <td>C8</td>
+            <td>Testeur QA</td>
+          </tr>
+          <tr class="phase-4">
+            <td class="code">D3</td>
+            <td>Tests Progression</td>
+            <td><span class="duree">1j</span></td>
+            <td>C5, C6, C7</td>
+            <td>Testeur QA, Game Designer</td>
+          </tr>
+          <tr class="phase-4">
+            <td class="code">D4</td>
+            <td>Tests Sauvegarde</td>
+            <td><span class="duree">1j</span></td>
+            <td>C10</td>
+            <td>Testeur QA</td>
+          </tr>
+          <tr class="phase-4">
+            <td class="code">D5</td>
+            <td>Tests Responsive</td>
+            <td><span class="duree">1j</span></td>
+            <td>B5, C2</td>
+            <td>Testeur QA</td>
+          </tr>
+          <tr class="phase-4 critique">
+            <td class="code">D6</td>
+            <td>Tests Navigateurs</td>
+            <td><span class="duree">1j</span></td>
+            <td>C11</td>
+            <td>Testeur QA</td>
+          </tr>
+          <tr class="phase-4 critique">
+            <td class="code">D7</td>
+            <td>Corrections bugs</td>
+            <td><span class="duree">2j</span></td>
+            <td>D1, D2, D3, D4, D5, D6</td>
+            <td>Développeur</td>
+          </tr>
+
+          <tr class="phase-header">
+            <td colspan="5">🚀 PHASE 5 : DÉPLOIEMENT & DOCUMENTATION (3j)</td>
+          </tr>
+          <tr class="phase-5 critique">
+            <td class="code">E1</td>
+            <td>Déploiement GitHub</td>
+            <td><span class="duree">0.5j</span></td>
+            <td>D7</td>
+            <td>Développeur</td>
+          </tr>
+          <tr class="phase-5 critique">
+            <td class="code">E2</td>
+            <td>Vérification fonctionnelle</td>
+            <td><span class="duree">0.5j</span></td>
+            <td>E1</td>
+            <td>Testeur QA, Chef de projet</td>
+          </tr>
+          <tr class="phase-5 critique">
+            <td class="code">E3</td>
+            <td>Documentation technique</td>
+            <td><span class="duree">1j</span></td>
+            <td>D7, B7</td>
+            <td>Développeur, Chef de projet</td>
+          </tr>
+          <tr class="phase-5 critique">
+            <td class="code">E4</td>
+            <td>Tutoriel joueur</td>
+            <td><span class="duree">1j</span></td>
+            <td>D7</td>
+            <td>Designer UI/UX, Game Designer</td>
+          </tr>
+          <tr class="phase-5 critique">
+            <td class="code">E5</td>
+            <td>Changelog</td>
+            <td><span class="duree">0.5j</span></td>
+            <td>E2</td>
+            <td>Chef de projet</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffe5b4"></div>
+          <span>Phase 1: Gestion</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #b4d7ff"></div>
+          <span>Phase 2: Conception</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #c8e6c9"></div>
+          <span>Phase 3: Développement</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffccbc"></div>
+          <span>Phase 4: Tests</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #e1bee7"></div>
+          <span>Phase 5: Déploiement</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffebee"></div>
+          <span>🔴 Chemin critique</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
